@@ -15,6 +15,9 @@ import com.latiendita.data.obtenerPromocion
 import com.latiendita.utils.Resultado
 import com.latiendita.utils.Validadores
 import com.latiendita.utils.ejecutarSeguro
+import com.latiendita.data.SesionCliente
+import com.latiendita.data.RepositorioPedidos
+
 import kotlinx.coroutines.launch
 
 data class ProductoUi(
@@ -78,15 +81,30 @@ class TiendaViewModel(
             return false
         }
         cliente = nuevo
+        SesionCliente.cliente = nuevo
         pedido = Pedido(nuevo)
         mensaje = "Registro exitoso"
         return true
     }
 
+
+    fun cargarCliente() {
+        val registrado = SesionCliente.cliente ?: return
+        if (cliente !== registrado) {
+            cliente = registrado
+            pedido = Pedido(registrado)
+            refrescar()
+        }
+    }
+
     // AGREGAR PRODUCTO: revisa el stock en segundo plano y lo suma al pedido
     fun agregarProducto(indice: Int) {
         val producto = catalogo.getOrNull(indice) ?: return
-        val actual = pedido ?: return
+
+        val actual = pedido ?: run {
+            mensaje = "Primero debes registrarte"
+            return
+        }
 
         if (actual.estaLleno()) {
             mensaje = "Su pedido es demasiado grande (máx. ${Pedido.MAX_PRODUCTOS})."
@@ -112,9 +130,18 @@ class TiendaViewModel(
         }
     }
 
-    // FINALIZAR: cierra la compra y deja un pedido vacío
+    // FINALIZAR
     fun finalizarPedido() {
         val c = cliente ?: return
+        if (itemsPedido.isEmpty()) {
+            mensaje = "Tu pedido está vacío"
+            return
+        }
+        RepositorioPedidos.guardar(
+            cliente = "${c.nombre} ${c.apellido}",
+            productos = itemsPedido.joinToString { it.nombre },
+            total = detalle.total
+        )
         pedido = Pedido(c)
         refrescar()
         mensaje = "Gracias por comprar en nuestra tienda."

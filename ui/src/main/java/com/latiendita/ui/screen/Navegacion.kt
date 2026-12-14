@@ -1,6 +1,6 @@
 package com.latiendita.ui.screen
 
-// Une las 3 pantallas con rutas
+// Une el catálogo y el pedido con rutas
 
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -8,29 +8,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.latiendita.ui.viewmodel.TiendaViewModel
-import androidx.navigation.compose.currentBackStackEntryAsState
-
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 
 @Composable
-fun Navegacion() {
+fun Navegacion(irARegistro: () -> Unit) {
     val navController = rememberNavController()
-    val viewModel: TiendaViewModel = viewModel()
+    val viewModel: TiendaViewModel = viewModel() // la misma instancia de MainActivity
     val rutaActual = navController.currentBackStackEntryAsState().value?.destination?.route
-
-    // Para snackbar
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     fun ir(ruta: String) {
         viewModel.limpiarMensaje()
@@ -42,56 +33,34 @@ fun Navegacion() {
         navController.popBackStack()
     }
 
-
-    //Fadings
     Scaffold(
         topBar = {
             BarraSuperior(
                 rutaActual = rutaActual,
                 clienteRegistrado = viewModel.cliente != null,
-                irARegistro = { ir("registro") },
+                irARegistro = {
+                    viewModel.limpiarMensaje()
+                    irARegistro()
+                },
                 irACatalogo = { ir("catalogo") },
                 irAPedido = { ir("pedido") }
             )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }   // NUEVO
+        }
     ) { padding ->
         NavHost(
             navController,
-            startDestination = "registro",
+            startDestination = "catalogo",
             modifier = Modifier.padding(padding),
             enterTransition = { fadeIn(animationSpec = tween(500)) },
             exitTransition = { fadeOut(animationSpec = tween(800)) },
             popEnterTransition = { fadeIn(animationSpec = tween(500)) },
             popExitTransition = { fadeOut(animationSpec = tween(800)) }
         ) {
-            composable(
-                "registro",
-                // al salir hacia el catálogo, se desvanece en 1,5 s
-                exitTransition = {
-                    if (targetState.destination.route == "catalogo") fadeOut(animationSpec = tween(1500))
-                    else null // en los demás casos usa la animación general del NavHost
-                }
-            ) {
-                RegistroScreen(viewModel, irACatalogo = {
-                    ir("catalogo")
-                    scope.launch { snackbarHostState.showSnackbar("Registro exitoso") }
-                })
+            composable("catalogo") {
+                CatalogoScreen(viewModel, irAPedido = { ir("pedido") })
             }
-
-            composable(
-                "catalogo",
-                // al llegar desde el registro, aparece en 1,5 s
-                enterTransition = {
-                    if (initialState.destination.route == "registro") fadeIn(animationSpec = tween(1500))
-                    else null
-                }
-            ) { CatalogoScreen(viewModel, irAPedido = { ir("pedido") }) }
-
-
             composable("pedido") {
-                PedidoScreen(viewModel,
-                    volver = { volver() })
+                PedidoScreen(viewModel, volver = { volver() })
             }
         }
     }
