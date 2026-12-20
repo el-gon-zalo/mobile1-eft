@@ -1,44 +1,60 @@
 package com.latiendita
 
+import android.Manifest
 import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
-import com.latiendita.data.SesionCliente
+import androidx.activity.result.contract.ActivityResultContracts
 import com.latiendita.ui.screen.Navegacion
-import com.latiendita.ui.viewmodel.TiendaViewModel
-import android.content.IntentFilter
-import android.net.ConnectivityManager
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: TiendaViewModel by viewModels()
     private val wifiReceiver = WifiReceiver()
+
+    // Lanzador para pedir el permiso de notificaciones
+    private val pedirPermiso =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Navegacion(irARegistro = { abrirRegistro() }) }
 
-        // Al iniciar la app, pide el registro primero
-        if (savedInstanceState == null && SesionCliente.cliente == null) abrirRegistro()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        setContent {
+            Navegacion(
+                irARegistro = { abrirRegistro() },
+                notificarCompra = {
+                    Notificador.mostrar(
+                        this@MainActivity, Notificador.ID_COMPRA,
+                        "Compra realizada", "Tu pedido fue comprado correctamente."
+                    )
+                },
+                notificarCambioDatos = {
+                    Notificador.mostrar(
+                        this@MainActivity, Notificador.ID_DATOS,
+                        "Datos actualizados", "Tus datos de usuario fueron modificados."
+                    )
+                }
+            )
+        }
 
         @Suppress("DEPRECATION")
         val filtro = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
         registerReceiver(wifiReceiver, filtro)
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.cargarCliente() // recoge el cliente al volver del registro
+    private fun abrirRegistro() {
+        startActivity(Intent(this, RegistroActivity::class.java))
     }
 
     override fun onDestroy() {
         unregisterReceiver(wifiReceiver)
         super.onDestroy()
-    }
-
-    private fun abrirRegistro() {
-        startActivity(Intent(this, RegistroActivity::class.java))
     }
 }

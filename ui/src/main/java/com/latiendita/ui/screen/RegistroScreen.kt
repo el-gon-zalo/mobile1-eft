@@ -32,12 +32,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 
 // PANTALLA 1: registro (pide los 6 datos del Cliente)
 @Composable
 fun RegistroScreen(
-    viewModel: TiendaViewModel, // recibe el ViewModel para registrar
-    irACatalogo: () -> Unit     // función que lleva al catálogo
+    viewModel: TiendaViewModel,
+    irACatalogo: () -> Unit,
+    volverALogin: () -> Unit
 ) {
     // Un estado por cada dato; guardan lo que el usuario escribe
     var nombre by remember { mutableStateOf("") }
@@ -136,12 +139,19 @@ fun RegistroScreen(
 
             // Muestra el mensaje del ViewModel (éxito o error)
             Text(viewModel.mensaje)
+
+            TextButton(
+                onClick = volverALogin,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Volver a Login") }
         }
     }
 }
 
+
+
 @Preview(showBackground = true)
 @Composable
 fun RegistroScreenPreview() {
-    RegistroScreen(TiendaViewModel(), {})
+    RegistroScreen(TiendaViewModel(), {}, {})
 }

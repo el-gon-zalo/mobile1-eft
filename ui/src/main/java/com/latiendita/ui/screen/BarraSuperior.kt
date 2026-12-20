@@ -22,9 +22,12 @@ import androidx.compose.ui.tooling.preview.Preview
 fun BarraSuperior(
     rutaActual: String?,
     clienteRegistrado: Boolean,
+    irALogin: () -> Unit,
     irARegistro: () -> Unit,
+    irARecuperar: () -> Unit,
     irACatalogo: () -> Unit,
-    irAPedido: () -> Unit
+    irAPedido: () -> Unit,
+    irAUsuario: () -> Unit
 ) {
     // Estado del menú: true = abierto, false = cerrado
     var expandido by remember { mutableStateOf(false) }
@@ -33,33 +36,47 @@ fun BarraSuperior(
         title = { Text("La Tiendita") },
         actions = {
 
-                // El Box agrupa el botón y el menú: así el menú se ancla al botón
-                Box {
-                    IconButton(onClick = { expandido = true }) {
-                        Icon(Icons.Default.Menu, contentDescription = "Abrir menú")
-                    }
-
-                    DropdownMenu(
-                        expanded = expandido,
-                        onDismissRequest = { expandido = false } // al tocar fuera se cierra
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Registro") },
-                            enabled = rutaActual != "registro",
-                            onClick = { expandido = false; irARegistro() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Productos") },
-                            enabled = clienteRegistrado && rutaActual != "catalogo",
-                            onClick = { expandido = false; irACatalogo() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Pedido") },
-                            enabled = clienteRegistrado && rutaActual != "pedido",
-                            onClick = { expandido = false; irAPedido() }
-                        )
-                    }
+            // El Box agrupa el botón y el menú: así el menú se ancla al botón
+            Box {
+                IconButton(onClick = { expandido = true }) {
+                    Icon(Icons.Default.Menu, contentDescription = "Abrir menú")
                 }
+
+                DropdownMenu(
+                    expanded = expandido,
+                    onDismissRequest = { expandido = false } // al tocar fuera se cierra
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Login") },
+                        enabled = !clienteRegistrado && rutaActual != "login",
+                        onClick = { expandido = false; irALogin() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Registro") },
+                        onClick = { expandido = false; irARegistro() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Recuperar contraseña") },
+                        enabled = rutaActual != "recuperar",
+                        onClick = { expandido = false; irARecuperar() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Productos") },
+                        enabled = clienteRegistrado && rutaActual != "catalogo",
+                        onClick = { expandido = false; irACatalogo() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Pedido") },
+                        enabled = clienteRegistrado && rutaActual != "pedido",
+                        onClick = { expandido = false; irAPedido() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Datos usuario") },
+                        enabled = clienteRegistrado && rutaActual != "usuario",
+                        onClick = { expandido = false; irAUsuario() }
+                    )
+                }
+            }
         }
     )
 }
@@ -67,5 +84,5 @@ fun BarraSuperior(
 @Preview(showBackground = true)
 @Composable
 fun BarraSuperiorPreview() {
-    BarraSuperior("catalogo", true, {}, {}, {})
+    BarraSuperior("catalogo", true, {}, {}, {}, {}, {}, {})
 }

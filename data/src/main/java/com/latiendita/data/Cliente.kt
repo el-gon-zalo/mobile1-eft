@@ -1,12 +1,12 @@
 package com.latiendita.data
 
 class Cliente(
-    val nombre: String,
-    val apellido: String,
-    val rut: String,
-    val correo: String,
-    val telefono: String,
-    val clave: String
+    var nombre: String,
+    var apellido: String,
+    var rut: String,
+    var correo: String,
+    var telefono: String,
+    var clave: String
 ) {
     operator fun component1() = nombre
     operator fun component2() = apellido

@@ -25,7 +25,8 @@ class RegistroActivity : ComponentActivity() {
                     irACatalogo = {
                         Toast.makeText(this@RegistroActivity, "Registro exitoso", Toast.LENGTH_SHORT).show()
                         finish()
-                    }
+                    },
+                    volverALogin = { finish() }
                 )
             }
         }

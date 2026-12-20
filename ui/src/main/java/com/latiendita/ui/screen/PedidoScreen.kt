@@ -22,7 +22,8 @@ import com.latiendita.utils.comoPesos
 @Composable
 fun PedidoScreen(
     viewModel: TiendaViewModel,
-    volver: () -> Unit // función que regresa al catálogo
+    volver: () -> Unit, // función que regresa al catálogo
+    pedidoConfirmado: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
@@ -50,7 +51,7 @@ fun PedidoScreen(
         }
 
         Button(
-            onClick = { viewModel.finalizarPedido() },
+            onClick = { if (viewModel.finalizarPedido()) pedidoConfirmado() },
             enabled = viewModel.itemsPedido.isNotEmpty(),
             modifier = Modifier.fillMaxWidth()
         ) { Text("Finalizar compra") }
@@ -65,5 +66,5 @@ fun PedidoScreen(
 @Preview(showBackground = true)
 @Composable
 fun PedidoScreenPreview() {
-    PedidoScreen(TiendaViewModel(), {})
+    PedidoScreen(TiendaViewModel(), {}, {})
 }
